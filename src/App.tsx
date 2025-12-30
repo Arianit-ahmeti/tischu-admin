@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from './lib/supabase';
 import Login from './pages/Login';
+import VerificationList from './pages/VerificationList';
 
 function App() {
   const [session, setSession] = useState<any>(null);
@@ -36,7 +37,7 @@ function App() {
     );
   }
 
-  return session ? <div>Eingeloggt!</div> : <Login />;
+  return session ? <VerificationList onLogout={() => setSession(null)} /> : <Login />;
 }
 
 export default App;
