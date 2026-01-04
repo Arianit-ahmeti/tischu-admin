@@ -14,12 +14,24 @@ export default function Login() {
     setLoading(true);
 
     try {
-      const { error } = await supabase.auth.signInWithPassword({
+      const { data: authData, error } = await supabase.auth.signInWithPassword({
         email,
         password,
       });
 
       if (error) throw error;
+
+      // Check if user is admin
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('type')
+        .eq('id', authData.user.id)
+        .single();
+
+      if (profile?.type !== 'admin') {
+        await supabase.auth.signOut();
+        throw new Error('Zugriff verweigert: Keine Admin-Berechtigung');
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login fehlgeschlagen');
     } finally {
