@@ -8,10 +8,13 @@ interface VerificationListProps {
   onLogout: () => void;
 }
 
+type FilterType = 'all' | 'pending' | 'verified';
+
 export default function VerificationList({ onLogout }: VerificationListProps) {
   const [organizations, setOrganizations] = useState<Organization[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [filter, setFilter] = useState<FilterType>('all');
 
   useEffect(() => {
     fetchOrganizations();
@@ -51,12 +54,24 @@ export default function VerificationList({ onLogout }: VerificationListProps) {
 
       {error && <div className="error">{error}</div>}
 
+      <div className="filter-buttons">
+        <button className={filter === 'all' ? 'active' : ''} onClick={() => setFilter('all')}>Alle</button>
+        <button className={filter === 'pending' ? 'active' : ''} onClick={() => setFilter('pending')}>Ausstehend</button>
+        <button className={filter === 'verified' ? 'active' : ''} onClick={() => setFilter('verified')}>Verifiziert</button>
+      </div>
+
       <div className="pending-count">
         {organizations.filter(org => org.status !== 'verified').length} Organisation(en) ausstehend
       </div>
 
       <div className="verification-grid">
-        {organizations.map((org) => (
+        {organizations
+          .filter(org => {
+            if (filter === 'pending') return org.status !== 'verified';
+            if (filter === 'verified') return org.status === 'verified';
+            return true;
+          })
+          .map((org) => (
           <VerificationCard
             key={org.id}
             organization={org}

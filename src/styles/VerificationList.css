@@ -31,6 +31,26 @@
   background: rgba(255, 255, 255, 0.3);
 }
 
+.filter-buttons {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.filter-buttons button {
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.filter-buttons button.active {
+  background: white;
+  color: #764ba2;
+}
+
 .pending-count {
   background: rgba(255, 255, 255, 0.2);
   padding: 0.5rem 1rem;
