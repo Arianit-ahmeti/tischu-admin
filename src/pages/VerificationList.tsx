@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import type { Organization } from '../types/index';
+import VerificationCard from '../components/VerificationCard';
 import '../styles/VerificationList.css';
 
 interface VerificationListProps {
@@ -19,9 +20,8 @@ export default function VerificationList({ onLogout }: VerificationListProps) {
   const fetchOrganizations = async () => {
     try {
       const { data, error } = await supabase
-        .from('organization')
-        .select('*')
-        .order('created_at', { ascending: false });
+        .from('org')
+        .select('*');
 
       if (error) throw error;
 
@@ -57,13 +57,22 @@ export default function VerificationList({ onLogout }: VerificationListProps) {
 
       <div className="verification-grid">
         {organizations.map((org) => (
-          <div key={org.id} className="org-card">
-            <h3>{org.name || 'Unbenannt'}</h3>
-            <p>{org.street} {org.house_number}</p>
-            <p>{org.postal_code} {org.city}</p>
-            <p>{org.country}</p>
-            <p>Status: {org.status}</p>
-          </div>
+          <VerificationCard
+            key={org.id}
+            organization={org}
+            onStatusChange={(id, newStatus) => {
+              const updated = organizations.map(o =>
+                o.id === id ? { ...o, status: newStatus } : o
+              );
+              // Sort: unverified first, verified last
+              const sorted = updated.sort((a, b) => {
+                if (a.status === 'verified' && b.status !== 'verified') return 1;
+                if (a.status !== 'verified' && b.status === 'verified') return -1;
+                return 0;
+              });
+              setOrganizations(sorted);
+            }}
+          />
         ))}
       </div>
     </div>
