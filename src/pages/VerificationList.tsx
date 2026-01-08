@@ -23,7 +23,7 @@ export default function VerificationList({ onLogout }: VerificationListProps) {
   const fetchOrganizations = async () => {
     try {
       const { data, error } = await supabase
-        .from('org')
+        .from('organization')
         .select('*');
 
       if (error) throw error;

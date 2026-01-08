@@ -45,7 +45,7 @@ export default function VerificationCard({ organization, onStatusChange }: Verif
   const updateStatus = async (newStatus: 'verified' | 'pending') => {
     setLoading(true);
     const { error } = await supabase
-      .from('org')
+      .from('organization')
       .update({ status: newStatus })
       .eq('id', organization.id);
 
