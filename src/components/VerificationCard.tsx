@@ -13,10 +13,20 @@ interface VerificationCardProps {
   onStatusChange: (id: string, newStatus: string) => void;
 }
 
+const isImage = (fileName: string) => {
+  const ext = fileName.toLowerCase().split('.').pop();
+  return ['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(ext || '');
+};
+
+const isPdf = (fileName: string) => {
+  return fileName.toLowerCase().endsWith('.pdf');
+};
+
 export default function VerificationCard({ organization, onStatusChange }: VerificationCardProps) {
   const [loading, setLoading] = useState(false);
   const [files, setFiles] = useState<StorageFile[]>([]);
   const [filesLoading, setFilesLoading] = useState(true);
+  const [previewFile, setPreviewFile] = useState<string | null>(null);
 
   useEffect(() => {
     loadFiles();
@@ -77,22 +87,55 @@ export default function VerificationCard({ organization, onStatusChange }: Verif
         ) : files.length === 0 ? (
           <p className="no-files">Keine Dokumente vorhanden</p>
         ) : (
-          <ul className="file-list">
-            {files.map((file) => (
-              <li key={file.id}>
-                <a
-                  href={getDownloadUrl(file.name)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="file-link"
-                >
-                  {file.name}
-                </a>
-              </li>
-            ))}
-          </ul>
+          <div className="file-preview-grid">
+            {files.map((file) => {
+              const url = getDownloadUrl(file.name);
+              return (
+                <div key={file.id} className="file-preview-item">
+                  {isImage(file.name) ? (
+                    <img
+                      src={url}
+                      alt={file.name}
+                      className="file-thumbnail"
+                      onClick={() => setPreviewFile(url)}
+                    />
+                  ) : isPdf(file.name) ? (
+                    <div
+                      className="file-pdf-preview"
+                      onClick={() => setPreviewFile(url)}
+                    >
+                      <span className="pdf-icon">PDF</span>
+                      <span className="file-name">{file.name}</span>
+                    </div>
+                  ) : (
+                    <a
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="file-link"
+                    >
+                      {file.name}
+                    </a>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         )}
       </div>
+
+      {previewFile && (
+        <div className="preview-modal" onClick={() => setPreviewFile(null)}>
+          <div className="preview-content" onClick={(e) => e.stopPropagation()}>
+            <button className="preview-close" onClick={() => setPreviewFile(null)}>×</button>
+            {previewFile.toLowerCase().endsWith('.pdf') ? (
+              <iframe src={previewFile} title="PDF Preview" className="preview-iframe" />
+            ) : (
+              <img src={previewFile} alt="Preview" className="preview-image" />
+            )}
+          </div>
+        </div>
+      )}
 
       <div className="card-actions">
         <button
