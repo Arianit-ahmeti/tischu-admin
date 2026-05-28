@@ -37,4 +37,4 @@ The app will be available at `http://localhost:5173`.
 Open the URL in your browser and log in with the Admin credentials.
 
 ## Related Projects
-- [tischu-app](https://github.com/Arianit-ahmeti/tischu-app) — Mobile App (React Native / Expo)
+- [tischu-app](https://github.com/Arianit-ahmeti/tischu-app) — Mobile app (React Native / Expo)
